@@ -26,7 +26,9 @@ type reportRequest struct {
 	MemoryPercent float64 `json:"memory_percent"`
 	DiskPercent   float64 `json:"disk_percent"`
 	NetInBytes    uint64  `json:"net_in_bytes"`
-	NetOutBytes   uint64  `json:"net_out_bytes"`
+	NetOutBytes   uint64               `json:"net_out_bytes"`
+	TopCPU        []collector.ProcessInfo `json:"top_cpu,omitempty"`
+	TopMem        []collector.ProcessInfo `json:"top_mem,omitempty"`
 }
 
 // API 提供 HTTP API 服务，依赖 Store 进行数据存取，依赖 Hub 进行 WebSocket 广播。
@@ -114,6 +116,8 @@ func (api *API) HandleReport(w http.ResponseWriter, r *http.Request) {
 		DiskPercent:   req.DiskPercent,
 		NetInBytes:    req.NetInBytes,
 		NetOutBytes:   req.NetOutBytes,
+		TopCPU:        req.TopCPU,
+		TopMem:        req.TopMem,
 	})
 
 	w.Header().Set("Content-Type", "application/json")

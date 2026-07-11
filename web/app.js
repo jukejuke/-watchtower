@@ -34,7 +34,9 @@
   var $diskRing = document.getElementById('disk-ring');
   var $diskValue = document.getElementById('disk-value');
   var $netInValue = document.getElementById('net-in-value');
-  var $netOutValue = document.getElementById('net-out-value');
+var $netOutValue = document.getElementById('net-out-value');
+var $cpuProcessBody = document.getElementById('cpu-process-body');
+var $memProcessBody = document.getElementById('mem-process-body');
 
   // ==================== 工具函数 ====================
   function formatTime(date) {
@@ -58,11 +60,76 @@
     return mb.toFixed(2) + ' MB/s';
   }
 
-  function setRing(ringEl, valueEl, percent) {
+  function formatBytes(bytes) {
+  if (bytes == null || isNaN(bytes) || bytes === 0) return '0 B';
+  if (bytes < 1024) return bytes + ' B';
+  var kb = bytes / 1024;
+  if (kb < 1024) return kb.toFixed(1) + ' KB';
+  var mb = kb / 1024;
+  if (mb < 1024) return mb.toFixed(1) + ' MB';
+  var gb = mb / 1024;
+  return gb.toFixed(2) + ' GB';
+}
+
+function setRing(ringEl, valueEl, percent) {
     var pct = Math.min(Math.max(percent || 0, 0), 100);
     ringEl.setAttribute('stroke-dasharray', RING_CIRCUMFERENCE);
     ringEl.setAttribute('stroke-dashoffset', RING_CIRCUMFERENCE * (1 - pct / 100));
     valueEl.textContent = formatPercent(percent);
+  }
+
+  // ==================== 进程表格渲染 ====================
+  function renderProcessTable(tbody, processes, primaryField, secondaryField) {
+    if (!processes || processes.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="process-empty">暂无数据</td></tr>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < processes.length; i++) {
+      var p = processes[i];
+      var name = p.name || 'unknown';
+      if (name.length > 20) name = name.substring(0, 18) + '..';
+
+      var primaryVal = 0;
+      var primaryDisplay = '0%';
+      var secondaryDisplay = '';
+
+      if (primaryField === 'cpu') {
+        primaryVal = p.cpu_percent || 0;
+        primaryDisplay = primaryVal.toFixed(1) + '%';
+        var memDisplay = p.mem_percent ? p.mem_percent.toFixed(1) + '%' : '0%';
+        secondaryDisplay = memDisplay + ' / ' + formatBytes(p.mem_rss);
+      } else {
+        // memory
+        primaryVal = p.mem_percent || 0;
+        primaryDisplay = primaryVal.toFixed(1) + '%';
+        var cpuDisplay = p.cpu_percent ? p.cpu_percent.toFixed(1) + '%' : '0%';
+        secondaryDisplay = formatBytes(p.mem_rss) + ' / ' + cpuDisplay;
+      }
+
+      var barColor = primaryField === 'cpu' ? '#4fc3f7' : '#81c784';
+      var barWidth = Math.min(primaryVal, 100);
+
+      html += '<tr>';
+      html += '<td class="proc-rank">' + (i + 1) + '</td>';
+      html += '<td class="proc-name" title="' + (p.name || '') + '">' + name + '</td>';
+      html += '<td class="proc-pid">' + (p.pid || '-') + '</td>';
+      html += '<td class="proc-primary">';
+      html += '<div class="proc-bar-wrap">';
+      html += '<div class="proc-bar" style="width:' + barWidth + '%;background:' + barColor + '"></div>';
+      html += '</div>';
+      html += '<span class="proc-val">' + primaryDisplay + '</span>';
+      html += '</td>';
+      html += '<td class="proc-secondary">' + secondaryDisplay + '</td>';
+      html += '</tr>';
+    }
+    tbody.innerHTML = html;
+  }
+
+  function updateProcessPanels(data) {
+    renderProcessTable($cpuProcessBody, data.top_cpu, 'cpu', 'mem');
+    renderProcessTable($memProcessBody, data.top_mem, 'mem', 'cpu');
   }
 
   // ==================== 时钟更新 ====================
@@ -575,6 +642,7 @@
     // 如果当前选中的机器，更新实时指标卡片和图表
     if (hostId === currentHostId) {
       updateMetricCards(data);
+      updateProcessPanels(data);
 
       // 网络速率：需要特殊处理，使用旧数据计算
       if (oldData) {

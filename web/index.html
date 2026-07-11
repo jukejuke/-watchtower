@@ -153,6 +153,42 @@
         </div>
       </section>
 
+      <!-- 进程排行 -->
+      <section class="process-section">
+        <!-- Top 10 CPU 进程 -->
+        <div class="process-panel">
+          <div class="process-header">
+            <h3 class="process-title">Top 10 CPU 进程</h3>
+          </div>
+          <div class="process-table-wrap">
+            <table class="process-table">
+              <thead>
+                <tr><th>#</th><th>进程名</th><th>PID</th><th>CPU</th><th>内存</th></tr>
+              </thead>
+              <tbody id="cpu-process-body">
+                <tr><td colspan="5" class="process-empty">暂无数据</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <!-- Top 10 内存进程 -->
+        <div class="process-panel">
+          <div class="process-header">
+            <h3 class="process-title">Top 10 内存进程</h3>
+          </div>
+          <div class="process-table-wrap">
+            <table class="process-table">
+              <thead>
+                <tr><th>#</th><th>进程名</th><th>PID</th><th>内存</th><th>CPU</th></tr>
+              </thead>
+              <tbody id="mem-process-body">
+                <tr><td colspan="5" class="process-empty">暂无数据</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- 趋势图区域 -->
       <section class="charts-section">
         <!-- CPU 趋势图 -->

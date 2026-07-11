@@ -1,13 +1,24 @@
 package collector
 
 import (
+	"sort"
 	"time"
 
 	"github.com/shirou/gopsutil/v3/cpu"
 	"github.com/shirou/gopsutil/v3/disk"
 	"github.com/shirou/gopsutil/v3/mem"
 	"github.com/shirou/gopsutil/v3/net"
+	"github.com/shirou/gopsutil/v3/process"
 )
+
+// ProcessInfo 单个进程信息
+type ProcessInfo struct {
+	PID        int32   `json:"pid"`
+	Name       string  `json:"name"`
+	CPUPercent float64 `json:"cpu_percent"`
+	MemPercent float64 `json:"mem_percent"`
+	MemRSS     uint64  `json:"mem_rss"`
+}
 
 // Metrics 系统指标
 type Metrics struct {
@@ -17,7 +28,9 @@ type Metrics struct {
 	MemoryPercent float64 `json:"memory_percent"`
 	DiskPercent   float64 `json:"disk_percent"`
 	NetInBytes    uint64  `json:"net_in_bytes"`
-	NetOutBytes   uint64  `json:"net_out_bytes"`
+	NetOutBytes   uint64        `json:"net_out_bytes"`
+	TopCPU        []ProcessInfo `json:"top_cpu,omitempty"`
+	TopMem        []ProcessInfo `json:"top_mem,omitempty"`
 }
 
 // Collector 系统指标采集器
@@ -73,5 +86,74 @@ func (c *Collector) Collect() (*Metrics, error) {
 		NetOutBytes:   netOutBytes,
 	}
 
+	// 5. 采集进程信息（异步，不阻塞主流程）
+	topCPU, topMem := c.CollectProcesses()
+	metrics.TopCPU = topCPU
+	metrics.TopMem = topMem
+
 	return metrics, nil
+}
+
+// CollectProcesses 采集 Top 10 CPU 和 Top 10 内存进程
+func (c *Collector) CollectProcesses() ([]ProcessInfo, []ProcessInfo) {
+	procs, err := process.Processes()
+	if err != nil {
+		return nil, nil
+	}
+
+	var cpuList []ProcessInfo
+	var memList []ProcessInfo
+
+	for _, p := range procs {
+		name, err := p.Name()
+		if err != nil {
+			continue
+		}
+
+		cpuPercent, err := p.CPUPercent()
+		if err != nil {
+			cpuPercent = 0
+		}
+
+		memPercent, err := p.MemoryPercent()
+		if err != nil {
+			memPercent = 0
+		}
+
+		var memRSS uint64
+		memInfo, err := p.MemoryInfo()
+		if err == nil && memInfo != nil {
+			memRSS = memInfo.RSS
+		}
+
+		info := ProcessInfo{
+			PID:        p.Pid,
+			Name:       name,
+			CPUPercent: cpuPercent,
+			MemPercent: float64(memPercent),
+			MemRSS:     memRSS,
+		}
+
+		cpuList = append(cpuList, info)
+		memList = append(memList, info)
+	}
+
+	// 按 CPU 降序排序
+	sort.Slice(cpuList, func(i, j int) bool {
+		return cpuList[i].CPUPercent > cpuList[j].CPUPercent
+	})
+	// 按内存 RSS 降序排序
+	sort.Slice(memList, func(i, j int) bool {
+		return memList[i].MemRSS > memList[j].MemRSS
+	})
+
+	// 取前 10
+	if len(cpuList) > 10 {
+		cpuList = cpuList[:10]
+	}
+	if len(memList) > 10 {
+		memList = memList[:10]
+	}
+
+	return cpuList, memList
 }
