@@ -21,7 +21,7 @@ type AgentConfig struct {
 
 func main() {
 	// 1. 解析命令行参数
-	serverAddr := flag.String("server", "http://localhost:8080", "Server 地址")
+	serverAddr := flag.String("server", "http://localhost:18080", "Server 地址")
 	hostID := flag.String("id", "agent-001", "Agent 标识")
 	interval := flag.Int("interval", 5, "上报间隔（秒）")
 	flag.Parse()

@@ -15,7 +15,7 @@ import (
 
 func main() {
 	// 1. 解析命令行参数
-	port := flag.String("port", "8080", "监听端口")
+	port := flag.String("port", "18080", "监听端口")
 	mode := flag.String("mode", "single", "运行模式（single/multi）")
 	host := flag.String("host", "local", "本机标识")
 	flag.Parse()

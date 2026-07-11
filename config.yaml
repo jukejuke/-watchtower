@@ -1,8 +1,8 @@
 server:
-  port: 8080
+  port: 18080
   mode: single  # single 或 multi
 
 agent:
-  server_addr: "http://localhost:8080"
+  server_addr: "http://localhost:18080"
   report_interval: 5  # 上报间隔（秒）
   host_id: "agent-001"

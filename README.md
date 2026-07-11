@@ -58,7 +58,7 @@
 ./server
 ```
 
-3. 打开浏览器，访问 `http://localhost:8080` 即可查看监控面板。
+3. 打开浏览器，访问 `http://localhost:18080` 即可查看监控面板。
 
 ### 多机模式
 
@@ -73,10 +73,10 @@
 2. **在各被监控机器上**启动 Agent：
 
 ```bash
-./agent --server=http://中心服务器IP:8080 --id=机器标识名称
+./agent --server=http://中心服务器IP:18080 --id=机器标识名称
 ```
 
-3. 打开浏览器，访问 `http://中心服务器IP:8080`，即可在页面中切换查看各台机器的监控数据。
+3. 打开浏览器，访问 `http://中心服务器IP:18080`，即可在页面中切换查看各台机器的监控数据。
 
 ## 配置说明
 
@@ -84,12 +84,12 @@
 
 | 配置项 | 类型 | 默认值 | 说明 |
 |--------|------|--------|------|
-| `server.port` | int | `8080` | Server 监听端口 |
+| `server.port` | int | `18080` | Server 监听端口 |
 | `server.mode` | string | `single` | 运行模式，`single`（单机模式）或 `multi`（多机模式） |
 | `collector.interval` | int | `2` | 指标采集间隔（秒） |
 | `storage.retention` | int | `24` | 数据保留时长（小时），超时自动清理 |
 | `storage.cleanup_interval` | int | `60` | 过期数据清理间隔（分钟） |
-| `agent.server` | string | - | （Agent 专用）Server 地址，如 `http://192.168.1.100:8080` |
+| `agent.server` | string | - | （Agent 专用）Server 地址，如 `http://192.168.1.100:18080` |
 | `agent.id` | string | - | （Agent 专用）机器标识名称，用于在面板中区分不同机器 |
 | `agent.report_interval` | int | `2` | （Agent 专用）向 Server 上报指标的间隔（秒） |
 

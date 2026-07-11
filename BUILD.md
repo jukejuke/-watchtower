@@ -84,12 +84,12 @@ vi config.yaml
 **多机模式 - Agent 端**（在被监控的机器上执行）：
 
 ```bash
-./agent --server=http://Server地址:8080 --id=机器名称
+./agent --server=http://Server地址:18080 --id=机器名称
 ```
 
 ### 4. 访问面板
 
-打开浏览器，访问 `http://服务器IP:8080` 即可查看监控面板。
+打开浏览器，访问 `http://服务器IP:18080` 即可查看监控面板。
 
 ## 使用 systemd 管理服务
 
@@ -133,7 +133,7 @@ Type=simple
 User=nobody
 Group=nogroup
 WorkingDirectory=/opt/server-monitor
-ExecStart=/opt/server-monitor/agent --server=http://192.168.1.100:8080 --id=web-server-01
+ExecStart=/opt/server-monitor/agent --server=http://192.168.1.100:18080 --id=web-server-01
 Restart=always
 RestartSec=5
 StandardOutput=journal
