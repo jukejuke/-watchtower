@@ -13,6 +13,9 @@ target/
 .springBeans
 .sts4-cache
 .trae/
+.build/
+.bin/
+*.exe
 
 ### IntelliJ IDEA ###
 .idea
