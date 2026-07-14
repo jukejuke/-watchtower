@@ -27,11 +27,12 @@ type reportRequest struct {
 	DiskPercent   float64                 `json:"disk_percent"`
 	NetInBytes    uint64                  `json:"net_in_bytes"`
 	NetOutBytes   uint64                  `json:"net_out_bytes"`
-	CPUModel      string                  `json:"cpu_model"`
-	MemoryTotal   uint64                  `json:"memory_total"`
-	DiskTotal     uint64                  `json:"disk_total"`
-	TopCPU        []collector.ProcessInfo `json:"top_cpu,omitempty"`
-	TopMem        []collector.ProcessInfo `json:"top_mem,omitempty"`
+	CPUModel        string                   `json:"cpu_model"`
+	MemoryTotal     uint64                   `json:"memory_total"`
+	DiskTotal       uint64                   `json:"disk_total"`
+	DiskPartitions  []collector.DiskPartition `json:"disk_partitions,omitempty"`
+	TopCPU          []collector.ProcessInfo   `json:"top_cpu,omitempty"`
+	TopMem          []collector.ProcessInfo   `json:"top_mem,omitempty"`
 }
 
 // API 提供 HTTP API 服务，依赖 Store 进行数据存取，依赖 Hub 进行 WebSocket 广播。
@@ -112,18 +113,19 @@ func (api *API) HandleReport(w http.ResponseWriter, r *http.Request) {
 	api.store.AddFromMetrics(req.HostID, req.CPUPercent, req.MemoryPercent, req.DiskPercent, req.NetInBytes, req.NetOutBytes)
 
 	api.hub.Broadcast(&collector.Metrics{
-		HostID:        req.HostID,
-		Timestamp:     time.Now().Unix(),
-		CPUPercent:    req.CPUPercent,
-		MemoryPercent: req.MemoryPercent,
-		DiskPercent:   req.DiskPercent,
-		NetInBytes:    req.NetInBytes,
-		NetOutBytes:   req.NetOutBytes,
-		CPUModel:      req.CPUModel,
-		MemoryTotal:   req.MemoryTotal,
-		DiskTotal:     req.DiskTotal,
-		TopCPU:        req.TopCPU,
-		TopMem:        req.TopMem,
+		HostID:          req.HostID,
+		Timestamp:       time.Now().Unix(),
+		CPUPercent:      req.CPUPercent,
+		MemoryPercent:   req.MemoryPercent,
+		DiskPercent:     req.DiskPercent,
+		NetInBytes:      req.NetInBytes,
+		NetOutBytes:     req.NetOutBytes,
+		CPUModel:        req.CPUModel,
+		MemoryTotal:     req.MemoryTotal,
+		DiskTotal:       req.DiskTotal,
+		DiskPartitions:  req.DiskPartitions,
+		TopCPU:          req.TopCPU,
+		TopMem:          req.TopMem,
 	})
 
 	w.Header().Set("Content-Type", "application/json")

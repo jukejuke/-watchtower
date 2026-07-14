@@ -20,20 +20,31 @@ type ProcessInfo struct {
 	MemRSS     uint64  `json:"mem_rss"`
 }
 
+// DiskPartition 磁盘分区信息
+type DiskPartition struct {
+	Device      string  `json:"device"`
+	MountPoint  string  `json:"mount_point"`
+	Total       uint64  `json:"total"`
+	Used        uint64  `json:"used"`
+	Free        uint64  `json:"free"`
+	UsedPercent float64 `json:"used_percent"`
+}
+
 // Metrics 系统指标
 type Metrics struct {
-	HostID        string  `json:"host_id"`
-	Timestamp     int64   `json:"timestamp"`
-	CPUPercent    float64 `json:"cpu_percent"`
-	MemoryPercent float64 `json:"memory_percent"`
-	DiskPercent   float64 `json:"disk_percent"`
-	NetInBytes    uint64  `json:"net_in_bytes"`
-	NetOutBytes   uint64  `json:"net_out_bytes"`
-	CPUModel      string  `json:"cpu_model"`
-	MemoryTotal   uint64  `json:"memory_total"`
-	DiskTotal     uint64  `json:"disk_total"`
-	TopCPU        []ProcessInfo `json:"top_cpu,omitempty"`
-	TopMem        []ProcessInfo `json:"top_mem,omitempty"`
+	HostID         string          `json:"host_id"`
+	Timestamp      int64           `json:"timestamp"`
+	CPUPercent     float64         `json:"cpu_percent"`
+	MemoryPercent  float64         `json:"memory_percent"`
+	DiskPercent    float64         `json:"disk_percent"`
+	NetInBytes     uint64          `json:"net_in_bytes"`
+	NetOutBytes    uint64          `json:"net_out_bytes"`
+	CPUModel       string          `json:"cpu_model"`
+	MemoryTotal    uint64          `json:"memory_total"`
+	DiskTotal      uint64          `json:"disk_total"`
+	DiskPartitions []DiskPartition `json:"disk_partitions,omitempty"`
+	TopCPU         []ProcessInfo   `json:"top_cpu,omitempty"`
+	TopMem         []ProcessInfo   `json:"top_mem,omitempty"`
 }
 
 // Collector 系统指标采集器
@@ -78,6 +89,9 @@ func (c *Collector) Collect() (*Metrics, error) {
 		diskTotal = diskStat.Total
 	}
 
+	// 4. 采集磁盘分区信息
+	diskPartitions := c.collectDiskPartitions()
+
 	// 4. 采集网络流量
 	var netInBytes, netOutBytes uint64
 	netStats, err := net.IOCounters(false)
@@ -89,16 +103,17 @@ func (c *Collector) Collect() (*Metrics, error) {
 	}
 
 	metrics := &Metrics{
-		HostID:        c.HostID,
-		Timestamp:     time.Now().Unix(),
-		CPUPercent:    cpuPercent,
-		MemoryPercent: memoryPercent,
-		DiskPercent:   diskPercent,
-		NetInBytes:    netInBytes,
-		NetOutBytes:   netOutBytes,
-		CPUModel:      cpuModel,
-		MemoryTotal:   memoryTotal,
-		DiskTotal:     diskTotal,
+		HostID:         c.HostID,
+		Timestamp:      time.Now().Unix(),
+		CPUPercent:     cpuPercent,
+		MemoryPercent:  memoryPercent,
+		DiskPercent:    diskPercent,
+		NetInBytes:     netInBytes,
+		NetOutBytes:    netOutBytes,
+		CPUModel:       cpuModel,
+		MemoryTotal:    memoryTotal,
+		DiskTotal:      diskTotal,
+		DiskPartitions: diskPartitions,
 	}
 
 	// 5. 采集进程信息（异步，不阻塞主流程）
@@ -107,6 +122,71 @@ func (c *Collector) Collect() (*Metrics, error) {
 	metrics.TopMem = topMem
 
 	return metrics, nil
+}
+
+// collectDiskPartitions 采集磁盘分区信息（兼容 Linux，过滤虚拟文件系统）
+func (c *Collector) collectDiskPartitions() []DiskPartition {
+	var partitions []DiskPartition
+
+	parts, err := disk.Partitions(true)
+	if err != nil {
+		return nil
+	}
+
+	virtualMounts := map[string]bool{
+		"/proc":  true,
+		"/sys":   true,
+		"/dev":   true,
+		"/run":   true,
+		"/tmp":   true,
+		"/mnt":   true,
+		"/media": true,
+	}
+
+	for _, part := range parts {
+		if part.Mountpoint == "" {
+			continue
+		}
+		if virtualMounts[part.Mountpoint] {
+			continue
+		}
+		if len(part.Mountpoint) >= 5 && part.Mountpoint[:5] == "/proc" {
+			continue
+		}
+		if len(part.Mountpoint) >= 5 && part.Mountpoint[:5] == "/sys/" {
+			continue
+		}
+		if len(part.Mountpoint) >= 5 && part.Mountpoint[:5] == "/dev/" {
+			continue
+		}
+		if len(part.Mountpoint) >= 5 && part.Mountpoint[:5] == "/run/" {
+			continue
+		}
+
+		if part.Fstype == "overlay" {
+			continue
+		}
+
+		usage, err := disk.Usage(part.Mountpoint)
+		if err != nil {
+			continue
+		}
+
+		if usage.Total < 2*1024*1024*1024 {
+			continue
+		}
+
+		partitions = append(partitions, DiskPartition{
+			Device:      part.Device,
+			MountPoint:  part.Mountpoint,
+			Total:       usage.Total,
+			Used:        usage.Used,
+			Free:        usage.Free,
+			UsedPercent: usage.UsedPercent,
+		})
+	}
+
+	return partitions
 }
 
 // CollectProcesses 采集 Top 10 CPU 和 Top 10 内存进程

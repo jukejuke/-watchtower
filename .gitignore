@@ -16,6 +16,8 @@ target/
 .build/
 .bin/
 *.exe
+server
+agent
 
 ### IntelliJ IDEA ###
 .idea

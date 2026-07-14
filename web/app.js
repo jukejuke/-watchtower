@@ -40,6 +40,7 @@ var $memProcessBody = document.getElementById('mem-process-body');
 var $cpuModel = document.getElementById('cpu-model');
 var $memTotal = document.getElementById('mem-total');
 var $diskTotal = document.getElementById('disk-total');
+var $diskPartitionsBody = document.getElementById('disk-partitions-body');
 
   // ==================== 工具函数 ====================
   function formatTime(date) {
@@ -135,6 +136,31 @@ function setRing(ringEl, valueEl, percent) {
     renderProcessTable($memProcessBody, data.top_mem, 'mem', 'cpu');
   }
 
+  // ==================== 磁盘分区表格渲染 ====================
+  function renderDiskPartitions(partitions) {
+    if (!partitions || partitions.length === 0) {
+      $diskPartitionsBody.innerHTML = '<tr><td colspan="6" class="disk-partitions-empty">暂无数据</td></tr>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < partitions.length; i++) {
+      var p = partitions[i];
+      var device = p.device || 'unknown';
+      if (device.length > 25) device = device.substring(0, 23) + '..';
+
+      html += '<tr>';
+      html += '<td class="disk-partitions-device" title="' + (p.device || '') + '">' + device + '</td>';
+      html += '<td class="disk-partitions-mount" title="' + (p.mount_point || '') + '">' + (p.mount_point || '-') + '</td>';
+      html += '<td class="disk-partitions-size">' + formatBytes(p.total) + '</td>';
+      html += '<td class="disk-partitions-size">' + formatBytes(p.used) + '</td>';
+      html += '<td class="disk-partitions-size">' + formatBytes(p.free) + '</td>';
+      html += '<td class="disk-partitions-percent">' + formatPercent(p.used_percent) + '</td>';
+      html += '</tr>';
+    }
+    $diskPartitionsBody.innerHTML = html;
+  }
+
   // ==================== 时钟更新 ====================
   function updateClock() {
     $currentTime.textContent = formatTime(new Date());
@@ -189,6 +215,7 @@ function setRing(ringEl, valueEl, percent) {
     $cpuModel.textContent = data.cpu_model || '--';
     $memTotal.textContent = formatBytes(data.memory_total);
     $diskTotal.textContent = formatBytes(data.disk_total);
+    renderDiskPartitions(data.disk_partitions);
   }
 
   // ==================== 创建 ECharts 图表 ====================
@@ -528,6 +555,7 @@ function setRing(ringEl, valueEl, percent) {
       $cpuModel.textContent = '--';
       $memTotal.textContent = '--';
       $diskTotal.textContent = '--';
+      renderDiskPartitions(null);
     }
 
     // 清除该机器的网络速率缓存（重新开始计算）

@@ -515,6 +515,100 @@ html, body {
   }
 }
 
+/* ========== Disk Partitions Section ========== */
+.disk-partitions-section {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.disk-partitions-panel {
+  background: #16213e;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.disk-partitions-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #2a2a4a;
+}
+
+.disk-partitions-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #c0c0d0;
+}
+
+.disk-partitions-table-wrap {
+  overflow-x: auto;
+}
+
+.disk-partitions-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.disk-partitions-table th {
+  text-align: left;
+  padding: 8px 10px;
+  color: #8888a0;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid #2a2a4a;
+  white-space: nowrap;
+}
+
+.disk-partitions-table td {
+  padding: 7px 10px;
+  color: #c0c0d0;
+  border-bottom: 1px solid #1e2a4a;
+  white-space: nowrap;
+}
+
+.disk-partitions-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.disk-partitions-table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.disk-partitions-empty {
+  text-align: center;
+  color: #666;
+  padding: 20px 10px !important;
+}
+
+.disk-partitions-device {
+  font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
+  font-size: 12px;
+}
+
+.disk-partitions-mount {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.disk-partitions-size {
+  font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
+  font-size: 12px;
+}
+
+.disk-partitions-percent {
+  font-weight: 600;
+  font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
+}
+
 /* ========== Process Section ========== */
 .process-section {
   display: grid;
