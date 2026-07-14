@@ -143,6 +143,11 @@ func (c *Collector) collectDiskPartitions() []DiskPartition {
 		"/media": true,
 	}
 
+	excludedFstypes := map[string]bool{
+		"overlay": true,
+		"tmpfs":   true,
+	}
+
 	for _, part := range parts {
 		if part.Mountpoint == "" {
 			continue
@@ -163,7 +168,7 @@ func (c *Collector) collectDiskPartitions() []DiskPartition {
 			continue
 		}
 
-		if part.Fstype == "overlay" {
+		if excludedFstypes[part.Fstype] {
 			continue
 		}
 
