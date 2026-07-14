@@ -21,12 +21,15 @@ type metricResponse struct {
 
 // reportRequest 上报请求的 JSON 结构体。
 type reportRequest struct {
-	HostID        string  `json:"host_id"`
-	CPUPercent    float64 `json:"cpu_percent"`
-	MemoryPercent float64 `json:"memory_percent"`
-	DiskPercent   float64 `json:"disk_percent"`
-	NetInBytes    uint64  `json:"net_in_bytes"`
-	NetOutBytes   uint64               `json:"net_out_bytes"`
+	HostID        string                  `json:"host_id"`
+	CPUPercent    float64                 `json:"cpu_percent"`
+	MemoryPercent float64                 `json:"memory_percent"`
+	DiskPercent   float64                 `json:"disk_percent"`
+	NetInBytes    uint64                  `json:"net_in_bytes"`
+	NetOutBytes   uint64                  `json:"net_out_bytes"`
+	CPUModel      string                  `json:"cpu_model"`
+	MemoryTotal   uint64                  `json:"memory_total"`
+	DiskTotal     uint64                  `json:"disk_total"`
 	TopCPU        []collector.ProcessInfo `json:"top_cpu,omitempty"`
 	TopMem        []collector.ProcessInfo `json:"top_mem,omitempty"`
 }
@@ -116,6 +119,9 @@ func (api *API) HandleReport(w http.ResponseWriter, r *http.Request) {
 		DiskPercent:   req.DiskPercent,
 		NetInBytes:    req.NetInBytes,
 		NetOutBytes:   req.NetOutBytes,
+		CPUModel:      req.CPUModel,
+		MemoryTotal:   req.MemoryTotal,
+		DiskTotal:     req.DiskTotal,
 		TopCPU:        req.TopCPU,
 		TopMem:        req.TopMem,
 	})

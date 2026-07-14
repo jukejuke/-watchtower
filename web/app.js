@@ -37,6 +37,9 @@
 var $netOutValue = document.getElementById('net-out-value');
 var $cpuProcessBody = document.getElementById('cpu-process-body');
 var $memProcessBody = document.getElementById('mem-process-body');
+var $cpuModel = document.getElementById('cpu-model');
+var $memTotal = document.getElementById('mem-total');
+var $diskTotal = document.getElementById('disk-total');
 
   // ==================== 工具函数 ====================
   function formatTime(date) {
@@ -182,6 +185,10 @@ function setRing(ringEl, valueEl, percent) {
     var rates = calcNetRate(data.host_id, data);
     $netInValue.textContent = formatNetSpeed(rates.inRate);
     $netOutValue.textContent = formatNetSpeed(rates.outRate);
+
+    $cpuModel.textContent = data.cpu_model || '--';
+    $memTotal.textContent = formatBytes(data.memory_total);
+    $diskTotal.textContent = formatBytes(data.disk_total);
   }
 
   // ==================== 创建 ECharts 图表 ====================
@@ -518,6 +525,9 @@ function setRing(ringEl, valueEl, percent) {
       setRing($diskRing, $diskValue, null);
       $netInValue.textContent = '-- KB/s';
       $netOutValue.textContent = '-- KB/s';
+      $cpuModel.textContent = '--';
+      $memTotal.textContent = '--';
+      $diskTotal.textContent = '--';
     }
 
     // 清除该机器的网络速率缓存（重新开始计算）

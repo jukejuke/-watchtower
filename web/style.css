@@ -455,6 +455,66 @@ html, body {
   }
 }
 
+/* ========== Hardware Info Section ========== */
+.hardware-info {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.hardware-item {
+  background: #16213e;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hardware-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  flex-shrink: 0;
+}
+
+.hardware-icon.cpu-icon { background: rgba(79, 195, 247, 0.15); color: #4fc3f7; }
+.hardware-icon.mem-icon { background: rgba(129, 199, 132, 0.15); color: #81c784; }
+.hardware-icon.disk-icon { background: rgba(255, 183, 77, 0.15); color: #ffb74d; }
+
+.hardware-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hardware-label {
+  font-size: 11px;
+  color: #8888a0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.hardware-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e0e0e0;
+  font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
+  word-break: break-all;
+}
+
+@media (max-width: 1200px) {
+  .hardware-info {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ========== Process Section ========== */
 .process-section {
   display: grid;

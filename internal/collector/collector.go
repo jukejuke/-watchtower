@@ -28,7 +28,10 @@ type Metrics struct {
 	MemoryPercent float64 `json:"memory_percent"`
 	DiskPercent   float64 `json:"disk_percent"`
 	NetInBytes    uint64  `json:"net_in_bytes"`
-	NetOutBytes   uint64        `json:"net_out_bytes"`
+	NetOutBytes   uint64  `json:"net_out_bytes"`
+	CPUModel      string  `json:"cpu_model"`
+	MemoryTotal   uint64  `json:"memory_total"`
+	DiskTotal     uint64  `json:"disk_total"`
 	TopCPU        []ProcessInfo `json:"top_cpu,omitempty"`
 	TopMem        []ProcessInfo `json:"top_mem,omitempty"`
 }
@@ -45,25 +48,34 @@ func NewCollector(hostID string) *Collector {
 
 // Collect 采集所有指标
 func (c *Collector) Collect() (*Metrics, error) {
-	// 1. 采集 CPU 使用率
+	// 1. 采集 CPU 使用率和型号
 	cpuPercent := 0.0
+	cpuModel := ""
 	cpuInfos, err := cpu.Percent(time.Second, false)
 	if err == nil && len(cpuInfos) > 0 {
 		cpuPercent = cpuInfos[0]
 	}
+	cpuInfoList, err := cpu.Info()
+	if err == nil && len(cpuInfoList) > 0 {
+		cpuModel = cpuInfoList[0].ModelName
+	}
 
-	// 2. 采集内存使用率
+	// 2. 采集内存使用率和总容量
 	memoryPercent := 0.0
+	memoryTotal := uint64(0)
 	vmStat, err := mem.VirtualMemory()
 	if err == nil {
 		memoryPercent = vmStat.UsedPercent
+		memoryTotal = vmStat.Total
 	}
 
-	// 3. 采集磁盘使用率
+	// 3. 采集磁盘使用率和总容量
 	diskPercent := 0.0
+	diskTotal := uint64(0)
 	diskStat, err := disk.Usage("/")
 	if err == nil {
 		diskPercent = diskStat.UsedPercent
+		diskTotal = diskStat.Total
 	}
 
 	// 4. 采集网络流量
@@ -84,6 +96,9 @@ func (c *Collector) Collect() (*Metrics, error) {
 		DiskPercent:   diskPercent,
 		NetInBytes:    netInBytes,
 		NetOutBytes:   netOutBytes,
+		CPUModel:      cpuModel,
+		MemoryTotal:   memoryTotal,
+		DiskTotal:     diskTotal,
 	}
 
 	// 5. 采集进程信息（异步，不阻塞主流程）
